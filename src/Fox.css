@@ -1,0 +1,74 @@
+/* ──────────────────────────────────────────────
+   Fox — animated character styles
+   ────────────────────────────────────────────── */
+
+.fox-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  /* Spring-like scale on hover */
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fox-container.fox-hovered {
+  transform: scale(1.1);
+}
+
+
+/* ── Breathing ──────────────────────────────── */
+/* Subtle chest expansion: slight Y-grow, tiny X-squeeze */
+
+.fox-body {
+  transform-origin: 100px 170px;
+  animation: fox-breathe 3.8s ease-in-out infinite;
+}
+
+@keyframes fox-breathe {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scaleY(1.038) scaleX(0.982); }
+}
+
+
+/* ── Tail sway ──────────────────────────────── */
+/* Smooth sine-like sweep; origin at the base where tail meets body */
+
+.fox-tail {
+  transform-origin: 105px 182px;
+  animation: fox-tail-sway 2.7s ease-in-out infinite;
+}
+
+@keyframes fox-tail-sway {
+  0%   { transform: rotate(-9deg) translateX(0px);   }
+  50%  { transform: rotate(7deg)  translateX(5px);   }
+  100% { transform: rotate(-9deg) translateX(0px);   }
+}
+
+
+/* ── Head idle bob ──────────────────────────── */
+/* Gentle nod; slightly offset from breath cycle for organic feel.
+   Origin sits at the neck — bottom-center of the head group. */
+
+.fox-head-bob {
+  transform-origin: 100px 134px;
+  animation: fox-head-bob 4.4s ease-in-out infinite;
+  animation-delay: -1.3s; /* offset so it doesn't sync with breath */
+}
+
+@keyframes fox-head-bob {
+  0%,  100% { transform: translateY(0px)    rotate(0deg);    }
+  28%        { transform: translateY(-2.5px) rotate(0.55deg); }
+  65%        { transform: translateY(1px)    rotate(-0.4deg); }
+}
+
+
+/* ── Head cursor-tracking layer ─────────────── */
+/* CSS custom props --cursor-x / --cursor-y are set by JS on the <svg>.
+   Smooth ease-out so the head drifts, not snaps. */
+
+.fox-head-cursor {
+  transform-origin: 100px 96px;
+  transform: rotate(var(--cursor-x, 0deg)) translateY(var(--cursor-y, 0px));
+  transition: transform 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
