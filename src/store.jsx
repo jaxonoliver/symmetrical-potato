@@ -57,7 +57,7 @@ const DEFAULT = {
     { id: '1', text: 'Drink a glass of water',     done: false, pts: 10 },
     { id: '2', text: 'Take a short walk outside',  done: false, pts: 20 },
     { id: '3', text: 'Do something kind today',    done: false, pts: 15 },
-    { id: '4', text: 'Write one thing you're grateful for', done: false, pts: 15 },
+    { id: '4', text: "Write one thing you're grateful for", done: false, pts: 15 },
   ],
   owned: [],
   view: 'room',
