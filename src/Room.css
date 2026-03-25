@@ -1,0 +1,22 @@
+.room-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #F8F0E8;
+}
+
+.room-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Fox sits centered on the floor, bottom-center of the room area */
+.fox-stage {
+  position: absolute;
+  bottom: 18%;           /* sits just above the floor bottom edge */
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
