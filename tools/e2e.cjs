@@ -11,7 +11,7 @@ const ok = (n, c, x) => { results.push([c ? 'PASS' : 'FAIL', n, x || '']); };
   await p.goto(url); await p.waitForSelector('h1');
   // Path 1
   await p.fill('#q', 'Key Lento');
-  await p.waitForSelector('#view a.card');
+  await p.waitForSelector('#view h1:text("Search")'); await p.waitForSelector('#view a.card');
   const first = await p.$$eval('#view a.card', (as) => as.filter((a) => a.textContent.includes('Mission')).map((a) => a.querySelector('.t').textContent));
   ok('P1 search by landmark returns missions', first.length > 0, first.slice(0, 3).join(' | '));
   const link = await p.$('#view a.card:has(.tag:text("Mission"))');
@@ -54,8 +54,29 @@ const ok = (n, c, x) => { results.push([c ? 'PASS' : 'FAIL', n, x || '']); };
   ok('P2 bookmark found in My Files', /First-person camera via the phone/.test(files));
   await p2.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/files.png' : '/tmp/files.png' });
   ok('No console errors', errs.length === 0, errs.join(' | '));
+  // Chapter logic
+  await p2.evaluate(() => localStorage.clear());
+  await p2.goto(url + '#/'); await p2.waitForSelector('.chs');
+  const tabs = await p2.$$eval('#tabs a', (a) => a.map((x) => x.textContent).join(','));
+  ok('Tabs are Play,Missions,Tricks,Wiki,Mine', tabs === 'Play,Missions,Tricks,Wiki,Mine', tabs);
+  await p2.click('[data-ch="2"]'); await p2.waitForSelector('.chs .btn[aria-pressed=true]');
+  await p2.goto(url + '#/missions?f=gone'); await p2.waitForSelector('h2[id]');
+  let gone = await p2.textContent('main');
+  ok('Ch2: Shirley missions show Gone per source', /Gone per source/.test(gone) && /Rum/.test(gone));
+  await p2.goto(url + '#/missions'); await p2.waitForSelector('h2[id]');
+  const hs = await p2.$$eval('h2[id]', (h) => h.map((x) => x.id).join(','));
+  ok('Missions grouped Ch1..Ch4 then Any', hs === 'grp-1,grp-2,grp-3,grp-4,grp-Any', hs);
+  const later = await p2.textContent('main'); ok('Ch2: Chapter 3 missions say "Opens in Chapter 3"', /Opens in Chapter 3/.test(later));
+  await p2.goto(url + '#/'); await p2.waitForSelector('.chs');
+  await p2.click('[data-ch="4"]'); await p2.waitForTimeout(200);
+  const home = await p2.textContent('main'); ok('Home lists Time-limited items under Needs a look', /Needs a look now/.test(home) && /Time-limited/.test(home));
+  await p2.click('[data-ch="1"]'); await p2.goto(url + '#/missions?f=gone'); await p2.waitForSelector('h1');
+  ok('Ch1: nothing is Gone yet', !/Gone per source/.test(await p2.textContent('main')));
+  await p2.goto(url + '#/m/sm-shirley-rum'); await p2.waitForSelector('[data-seen]');
+  await p2.click('[data-seen]'); ok('Seen button records it', /Seen today/.test(await p2.textContent('main')));
+  await p2.click('[data-act=back]'); 
   // spot-check every route renders
-  for (const r of ['#/', '#/missions', '#/missions?view=board', '#/tricks', '#/cheats', '#/trailers', '#/theories', '#/places', '#/chars', '#/vehicles', '#/activities', '#/collect', '#/music', '#/more', '#/coverage', '#/p/pl-key-lento', '#/c/ch-kirk', '#/t/gl-xbox-quick-resume', '#/search?q=skunk']) {
+  for (const r of ['#/', '#/missions', '#/missions?view=board', '#/tricks', '#/cheats', '#/trailers', '#/theories', '#/places', '#/chars', '#/vehicles', '#/activities', '#/collect', '#/music', '#/more', '#/wiki', '#/coverage', '#/p/pl-key-lento', '#/c/ch-kirk', '#/t/gl-xbox-quick-resume', '#/search?q=skunk']) {
     await p2.goto(url + r); await p2.waitForSelector('h1'); const t = await p2.textContent('h1');
     ok('route ' + r, !/Not found|Something broke/.test(t), t);
   }

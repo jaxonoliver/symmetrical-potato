@@ -13,7 +13,7 @@
   const KEY = 'leonida-files/v1';
   let persisted = true;
   function load() { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (_) { persisted = false; return null; } }
-  const S = Object.assign({ bm: {}, steps: {}, done: {}, notes: {}, free: '', theories: [], col: {}, moments: [], ver: '' }, load() || {});
+  const S = Object.assign({ bm: {}, steps: {}, done: {}, notes: {}, free: '', theories: [], col: {}, moments: [], ver: '', ch: 0, seen: {} }, load() || {});
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); persisted = true; } catch (_) { persisted = false; } }
   const REV = {}; // spoiler reveal state, memory only
 
@@ -37,6 +37,24 @@
   const stepsDone = (g) => (g.steps || []).filter((s, i) => (S.steps[g.id] || {})[stepId(s, i)]).length;
   const ytLink = (id, ts) => 'https://www.youtube.com/watch?v=' + id + (ts ? '&t=' + ts + 's' : '');
   const srcLink = (s) => `<a href="${e(s.u)}" target="_blank" rel="noopener noreferrer">${e(s.l)}</a>${s.ts ? ' <span class="tag teal">at ' + e(s.ts) + '</span>' : ''}${s.note ? `<span class="tip">${e(s.note)}</span>` : ''}`;
+
+
+  /* ---------- availability by chapter ---------- */
+  const openCh = (g) => (g.ch === 'Any' ? 0 : (+g.ch || 1));
+  const ago = (t) => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
+  function avail(g) {
+    const a = (LF.avail || {})[g.id] || {}, cur = S.ch | 0, o = openCh(g);
+    const R = (k, w, i, c, long) => ({ k, w, i, c, long, a });
+    if (S.done[g.id]) return R('done', 'Done', '✓', 'ok', 'You marked this complete.');
+    if (a.kind === 'closes' && cur && cur > a.until) return R('gone', 'Gone per source', '✕', 'bad', a.note);
+    if (cur && o > cur) return R('soon', 'Opens in Chapter ' + o, '›', '', 'Not open yet at Chapter ' + cur + '.');
+    if (a.kind === 'risk' && cur >= a.risk) return R('risk', 'At risk', '⚠', 'pink', a.note);
+    if (a.kind === 'timed') return R('timed', 'Time-limited', '⏱', 'warn', a.note);
+    if (!cur) return R('unk', o ? 'Opens Chapter ' + o : 'Any chapter', '?', '', 'Set your chapter on the Play tab to see what you missed.');
+    const n = o ? cur - o : 0;
+    return R('open', o ? (n ? 'Open ' + n + ' chapter' + (n > 1 ? 's' : '') : 'Open this chapter') : 'Open any time', '●', 'teal', o ? 'Opened in Chapter ' + o + '. You are in Chapter ' + cur + '.' : 'Not tied to a chapter.');
+  }
+  const vtag = (v) => tag(v.w, v.c, v.i + ' ');
 
   /* ---------- version logic ---------- */
   const vIdx = (v) => LF.versions.findIndex((x) => x.id === v);
@@ -126,38 +144,36 @@
   };
 
   /* ---------- views ---------- */
-  function missionCard(g) {
-    const c = CM[g.ct], n = (g.steps || []).length, d = stepsDone(g);
-    const st = ST[g.st];
-    return `<a class="card" href="#/m/${g.id}"><span class="t">${S.done[g.id] ? '✓ ' : ''}${g.nameSpoil ? 'Mission (name hidden)' : e(g.n)}</span><span class="s">${[c && c.n, (g.pl || []).map((p) => PM[p] && PM[p].n).filter(Boolean).join(', '), g.ch ? 'Ch. ' + g.ch : ''].filter(Boolean).map(e).join(' · ')}</span><span class="s">${tag(st[0], st[1])}${g.who ? tag(g.who) : ''}${d && !S.done[g.id] ? tag(d + '/' + n + ' steps', 'ok') : ''}${S.bm['m:' + g.id] ? tag('Bookmarked', 'pink') : ''}</span></a>`;
+  function missionCard(g, long) {
+    const c = CM[g.ct], n = (g.steps || []).length, d = stepsDone(g), v = avail(g);
+    return `<a class="card" href="#/m/${g.id}"><span class="t">${g.nameSpoil ? 'Mission (name hidden)' : e(g.n)}</span><span class="s">${[c && c.n, (g.pl || []).map((p) => PM[p] && PM[p].n).filter(Boolean).join(', ')].filter(Boolean).map(e).join(' · ')}</span><span class="s">${vtag(v)}${d && !S.done[g.id] ? tag(d + '/' + n + ' steps', 'ok') : ''}${S.seen[g.id] ? tag('Seen ' + ago(S.seen[g.id]), '', false) : ''}${g.st !== 'complete' ? tag(ST[g.st][0] + ' guide', ST[g.st][1]) : ''}${S.bm['m:' + g.id] ? tag('Bookmarked', 'pink', '★ ') : ''}</span>${long && v.long ? `<span class="s">${e(v.long)}</span>` : ''}</a>`;
   }
 
   function vHome() {
-    const total = LF.guides.length, cnt = { complete: 0, partial: 0, stub: 0 };
-    LF.guides.forEach((g) => cnt[g.st]++);
+    const cur = S.ch | 0, total = LF.guides.length, done = LF.guides.filter((g) => S.done[g.id]).length;
+    const V = LF.guides.filter((g) => !S.done[g.id]).map((g) => [g, avail(g)]);
+    const attn = V.filter((x) => ['gone', 'risk', 'timed'].includes(x[1].k));
+    const open = V.filter((x) => x[1].k === 'open' || x[1].k === 'unk').sort((x, y) => (openCh(x[0]) || 9) - (openCh(y[0]) || 9));
+    const soon = V.filter((x) => x[1].k === 'soon');
     const prog = LF.guides.filter((g) => stepsDone(g) && !S.done[g.id]);
-    const done = LF.guides.filter((g) => S.done[g.id]).length;
-    return `<h1 style="position:absolute;left:-9999px">The Leonida Files</h1><p class="mut">Your GTA VI side-mission wiki. ${total} side-mission guides, ${LF.tricks.length} tricks and glitches, ${LF.cheats.length} source-listed cheats. Last checked ${e(LF.CHECKED)}.</p>
-    <div class="hero">
-      <a class="big" href="#/missions"><b>Find a side mission</b><span>Search above, or browse by region, contact or place</span></a>
-      <a href="#/tricks"><b>Tricks and glitches</b><span>Xbox and version status</span></a>
-      <a href="#/trailers"><b>Trailer Detective</b><span>Official videos</span></a>
-      <a href="#/places"><b>Places</b><span>What is near me</span></a>
-      <a href="#/chars"><b>Characters</b><span>Who gives what</span></a>
-      <a href="#/cheats"><b>Cheats</b><span>Unverified list</span></a>
-    </div>
-    <div class="row"><button class="btn pri" type="button" data-act="surprise">Surprise me</button><a class="btn" href="#/coverage">Sources and gaps</a></div>
-    ${prog.length ? `<h2>Keep going</h2>${prog.slice(0, 5).map(missionCard).join('')}` : ''}
-    <h2>Progress</h2>
-    <div class="prog"><i style="width:${pct(done, total)}%"></i></div>
-    <p class="sm mut">${done} of ${total} missions marked complete. Guides: ${cnt.complete} complete, ${cnt.partial} partial, ${cnt.stub} stub.</p>
-    ${persisted ? '' : '<div class="box warn"><h3>Progress not saving</h3><p>This browser blocked storage. Your progress lasts until you close the tab. Use My Files, then Export, to keep a copy.</p></div>'}`;
+    return `<h1 style="position:absolute;left:-9999px">The Leonida Files</h1>
+    <h2 style="margin-top:.4rem">Where are you in the story?</h2>
+    <div class="chs">${[1, 2, 3, 4].map((n) => `<button class="btn" type="button" data-ch="${n}" aria-pressed="${cur === n}">Chapter ${n}</button>`).join('')}<button class="btn" type="button" data-ch="0" aria-pressed="${!cur}">Not sure</button></div>
+    <p class="sm mut">${cur ? 'Pick again when a new chapter starts.' : 'Pick your chapter and I sort what is open, closing or gone.'} I only know chapters, not your clock. Sources document few closing windows, so most missions show as open until you finish them.</p>
+    ${attn.length ? `<h2>Needs a look now (${attn.length})</h2>${attn.map((x) => missionCard(x[0], 1)).join('')}` : ''}
+    ${prog.length ? `<h2>Keep going</h2>${prog.slice(0, 4).map((g) => missionCard(g)).join('')}` : ''}
+    <h2>Open and not done (${open.length})</h2><p class="sm mut">Oldest first. These have been open longest.</p>
+    ${open.slice(0, 6).map((x) => missionCard(x[0])).join('')}
+    <div class="row"><a class="btn teal" href="#/missions?f=open">See all ${open.length} open</a><button class="btn pri" type="button" data-act="surprise">Surprise me</button></div>
+    ${soon.length ? `<h2>Coming later (${soon.length})</h2><a class="card" href="#/missions?f=soon"><span class="t">${soon.length} missions open in later chapters</span><span class="s">Hidden here so they do not spoil the order.</span></a>` : ''}
+    <h2>Progress</h2><div class="prog"><i style="width:${pct(done, total)}%"></i></div><p class="sm mut">${done} of ${total} missions marked complete. Last checked ${e(LF.CHECKED)}.</p>
+    ${persisted ? '' : '<div class="box warn"><h3>Progress not saving</h3><p>This browser blocked storage. Progress lasts until you close the tab. Use Mine, then Export.</p></div>'}`;
   }
 
   function vMissions(q) {
     const f = q;
     if (f.view === 'board') {
-      return `<h1>Missions by region</h1><p class="mut sm">This is a list board, not a map. I verified no map pins.</p>${viewSwitch('board')}<div class="board">${LF.regions.map((r) => {
+      return `<h1>By region</h1><p class="mut sm">A list board, not a map. I verified no map pins.</p><div class="row"><a class="btn sm" href="#/missions">Back to story order</a></div><div class="board">${LF.regions.map((r) => {
         const gs = LF.guides.filter((g) => g.rg === r.id);
         if (!gs.length) return '';
         const pls = [...new Set(gs.flatMap((g) => g.pl || []))].map((p) => PM[p] && PM[p].n).filter(Boolean);
@@ -168,16 +184,26 @@
     if (f.rg) gs = gs.filter((g) => g.rg === f.rg);
     if (f.ct) gs = gs.filter((g) => g.ct === f.ct);
     if (f.st) gs = gs.filter((g) => g.st === f.st);
-    if (f.hide) gs = gs.filter((g) => !S.done[g.id]);
+    const V = gs.map((g) => [g, avail(g)]);
+    const cnt = { all: V.length, open: 0, gone: 0, done: 0, soon: 0 };
+    V.forEach(([g, v]) => { if (v.k === 'done') cnt.done++; else if (v.k === 'gone') cnt.gone++; else if (v.k === 'soon') cnt.soon++; else cnt.open++; });
+    const fl = f.f || 'all';
+    const keep = { all: () => 1, open: (v) => !['done', 'gone', 'soon'].includes(v.k), gone: (v) => v.k === 'gone', done: (v) => v.k === 'done', soon: (v) => v.k === 'soon' }[fl] || (() => 1);
+    const shown = V.filter((x) => keep(x[1]));
+    const chip = (k, l) => `<a class="btn sm" href="#/missions?f=${k}${f.rg ? '&rg=' + f.rg : ''}${f.ct ? '&ct=' + f.ct : ''}" aria-pressed="${fl === k}">${l} ${cnt[k]}</a>`;
     const cts = [...new Set(LF.guides.map((g) => g.ct).filter(Boolean))].filter((c) => CM[c]);
-    return `<h1>Side missions</h1>${viewSwitch('list')}
+    const groups = ['1', '2', '3', '4', 'Any'].map((ch) => [ch, shown.filter((x) => x[0].ch === ch)]).filter((x) => x[1].length);
+    return `<h1>Missions in story order</h1>
+    <p class="sm mut">Order: chapter, then questline. Exact timing inside a chapter depends on story jobs the sources only partly give.${S.ch ? ' You are in Chapter ' + S.ch + '.' : ' Set your chapter on the Play tab.'}</p>
+    <div class="chips">${chip('all', 'All')}${chip('open', 'Open')}${chip('gone', 'Gone')}${chip('done', 'Done')}${chip('soon', 'Later')}</div>
+    <div class="chips">${groups.map((g) => `<button class="btn sm" type="button" data-jump="grp-${g[0]}">${g[0] === 'Any' ? 'Anytime' : 'Ch ' + g[0]}</button>`).join('')}</div>
+    <details><summary class="btn sm">More filters</summary>
     <div class="fl"><div><label class="f" for="frg">Region</label><select id="frg" data-f="rg"><option value="">All regions</option>${LF.regions.map((r) => `<option value="${r.id}"${f.rg === r.id ? ' selected' : ''}>${e(r.name)}</option>`).join('')}</select></div>
     <div><label class="f" for="fct">Contact</label><select id="fct" data-f="ct"><option value="">Everyone</option>${cts.map((c) => `<option value="${c}"${f.ct === c ? ' selected' : ''}>${e(CM[c].n)}</option>`).join('')}</select></div>
     <div><label class="f" for="fst">Guide status</label><select id="fst" data-f="st"><option value="">Any</option><option value="complete"${f.st === 'complete' ? ' selected' : ''}>Complete</option><option value="partial"${f.st === 'partial' ? ' selected' : ''}>Partial</option><option value="stub"${f.st === 'stub' ? ' selected' : ''}>Stub</option></select></div></div>
-    <div class="row"><button class="btn sm" type="button" data-fh="1" aria-pressed="${!!f.hide}">Hide completed</button></div>
-    <p class="sm mut">${gs.length} shown.</p>${gs.map(missionCard).join('') || '<p class="empty">Nothing matches.</p>'}`;
+    <div class="row"><a class="btn sm" href="#/missions?view=board">Browse by region</a></div></details>
+    ${groups.map((g) => `<h2 id="grp-${g[0]}">${g[0] === 'Any' ? 'Any chapter' : 'Chapter ' + g[0]} <span class="tag">${g[1].length}</span></h2>${g[1].map((x) => missionCard(x[0])).join('')}`).join('') || '<p class="empty">Nothing here.</p>'}`;
   }
-  const viewSwitch = (on) => `<div class="row"><a class="btn sm" href="#/missions" aria-pressed="${on === 'list'}">List</a><a class="btn sm" href="#/missions?view=board" aria-pressed="${on === 'board'}">Regions</a></div>`;
 
   function vMission(id) {
     const g = GM[id];
@@ -196,6 +222,7 @@
     return `<div class="strip"></div><p class="crumbs"><a href="#/missions">Missions</a>${c ? ` › <a href="#/c/${c.id}">${e(c.n)}</a>` : ''}</p>
     ${bmBtn('m:' + g.id)}<h1>${guideTitle(g)}</h1>
     <p>${tag(st[0] + ' guide', st[1])}${g.who ? tag(g.who) : ''}${g.ch ? tag('Chapter ' + g.ch) : ''}${g.pt ? tag('Part ' + g.pt + ' of ' + g.of) : ''}${tag('Checked ' + LF.CHECKED, 'teal')}</p>
+    ${availBlock(g)}
     <p>${e(g.blurb)}</p>
     ${g.st !== 'complete' ? `<div class="box warn"><h3>Incomplete guide</h3><p>Missing:</p><ul>${(g.miss || ['Not stated']).map((m) => `<li>${e(m)}</li>`).join('')}</ul></div>` : ''}
     <div class="top2">
@@ -213,6 +240,12 @@
     <h2>My notes</h2><textarea data-note="${g.id}" placeholder="Private note. Saved on this device.">${e(S.notes[g.id] || '')}</textarea>
     <h2>Sources</h2><ul>${g.pp ? `<li><a href="https://www.powerpyx.com/${e(g.pp)}/" target="_blank" rel="noopener noreferrer">PowerPyx walkthrough</a>${(LF.ppMeta && LF.ppMeta[g.pp]) ? ' · ' + e(LF.ppMeta[g.pp].a) + ', ' + e(LF.ppMeta[g.pp].d) : ''}</li>` : ''}${(g.extra || []).map((x) => `<li><a href="${e(x.u)}" target="_blank" rel="noopener noreferrer">${e(x.l)}</a></li>`).join('')}</ul>
     <p class="sm mut">I wrote these steps in my own words from the sources above. Check the source for exact wording.</p>`;
+  }
+
+  function availBlock(g) {
+    const v = avail(g), a = v.a, o = openCh(g), seen = S.seen[g.id];
+    const close = a.kind === 'closes' ? a.note : a.kind ? a.note : 'No closing window is documented in my sources. That does not prove it never closes.';
+    return `<div class="box ${v.k === 'gone' ? 'bad' : v.k === 'open' || v.k === 'done' ? '' : 'warn'}"><h3>When it is open</h3><p>${vtag(v)}</p><p>${e(v.long)}</p><p class="sm mut">Opens: ${o ? 'Chapter ' + o : 'any chapter'}. ${e(a.kind && a.note !== v.long ? a.note : a.kind ? '' : close)}</p><div class="row"><button class="btn sm" type="button" data-seen="${g.id}" aria-pressed="${!!seen}">${seen ? 'Seen ' + ago(seen) + '. Tap to clear' : 'I saw this pop up'}</button></div></div>`;
   }
 
   function vPlaces() {
@@ -353,8 +386,10 @@
   }
 
   function vMore() {
-    const l = [['#/places', 'Places', 'Neighborhoods and what is in them'], ['#/chars', 'Characters', 'Who gives which missions'], ['#/vehicles', 'Vehicles', 'Steal lists and rebuilds'], ['#/activities', 'Activities', 'Fishing, diving, hunting, racing'], ['#/collect', 'Collectibles', 'Trackers'], ['#/music', 'Music', 'Stub'], ['#/cheats', 'Cheats', 'Unverified list'], ['#/trailers', 'Trailer Detective', 'Official videos and moments'], ['#/theories', 'Fan theories', 'Labeled guesses'], ['#/coverage', 'Sources and gaps', 'What I read and what is missing']];
-    return `<h1>More</h1>${l.map((x) => `<a class="card" href="${x[0]}"><span class="t">${x[1]}</span><span class="s">${x[2]}</span></a>`).join('')}`;
+    const grp = [['Look things up', [['#/places', 'Places', 'What is near me'], ['#/chars', 'Characters', 'Who gives which missions'], ['#/vehicles', 'Vehicles', 'Steal lists and rebuilds']]],
+      ['Track things', [['#/collect', 'Collectibles', 'Tick them off'], ['#/activities', 'Activities', 'Fishing, diving, hunting, racing']]],
+      ['Reference', [['#/cheats', 'Cheats', 'Unverified list'], ['#/trailers', 'Trailer Detective', 'Official videos'], ['#/theories', 'Fan theories', 'Labeled guesses'], ['#/music', 'Music', 'Stub'], ['#/coverage', 'Sources and gaps', 'What I read, what is missing']]]];
+    return `<h1>Wiki</h1>${grp.map((g) => `<h2>${g[0]}</h2>${g[1].map((x) => `<a class="card" href="${x[0]}"><span class="t">${x[1]}</span><span class="s">${x[2]}</span></a>`).join('')}`).join('')}`;
   }
 
   function vCoverage() {
@@ -405,19 +440,20 @@
   }
   const ROUTES = {
     '': vHome, missions: vMissions, tricks: vTricks, cheats: vCheats, trailers: vTrailers, theories: vTheories, places: vPlaces, chars: vChars, vehicles: vVehicles,
-    activities: vActivities, collect: vCollect, music: vMusic, more: vMore, coverage: vCoverage, files: vFiles, search: vSearch
+    activities: vActivities, collect: vCollect, music: vMusic, more: vMore, wiki: vMore, coverage: vCoverage, files: vFiles, search: vSearch
   };
   const DET = { m: vMission, t: vTrick, p: vPlace, c: vChar };
-  const TABOF = { '': 'home', missions: 'missions', m: 'missions', tricks: 'tricks', t: 'tricks', files: 'files' };
+  const TABOF = { '': 'play', missions: 'missions', m: 'missions', tricks: 'tricks', t: 'tricks', files: 'files' };
   function render() {
     const { parts, q } = parse();
     let [a, b] = parts; a = a || '';
     if (b) b = AL[b] || b;
     let html;
     try { html = DET[a] && b ? DET[a](b) : ROUTES[a] ? ROUTES[a](q) : nf(); } catch (err) { html = `<h1>Something broke</h1><p>${e(err.message)}</p>`; console.error(err); }
+    if (DET[a] && b) html = '<button class="btn sm" type="button" data-act="back">‹ Back</button>' + html;
     $('#view').innerHTML = html;
     document.body.classList.toggle('home', a === '');
-    $$('#tabs a').forEach((x) => x.classList.toggle('on', x.dataset.t === (TABOF[a] || 'more')));
+    $$('#tabs a').forEach((x) => x.classList.toggle('on', x.dataset.t === (TABOF[a] || 'wiki')));
     if (a === 'search') { const i = $('#q'); if (i.value !== (q.q || '')) i.value = q.q || ''; } else if ($('#q') !== document.activeElement) $('#q').value = '';
     $$('[data-sp]').forEach((b2) => { if (REV[b2.dataset.sp]) b2.setAttribute('aria-expanded', 'true'); });
     if (!window.__keepScroll) window.scrollTo(0, 0);
@@ -428,8 +464,11 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', (ev) => {
-    const t = ev.target.closest('[data-sp],[data-bm],[data-done],[data-act],[data-delm],[data-delth],[data-fh],[data-fh2]');
+    const t = ev.target.closest('[data-ch],[data-seen],[data-jump],[data-sp],[data-bm],[data-done],[data-act],[data-delm],[data-delth],[data-fh],[data-fh2]');
     if (!t) return;
+    if (t.dataset.ch != null) { S.ch = +t.dataset.ch; save(); rerender(); return; }
+    if (t.dataset.seen) { const k = t.dataset.seen; if (S.seen[k]) delete S.seen[k]; else S.seen[k] = Date.now(); save(); rerender(); return; }
+    if (t.dataset.jump) { const el = document.getElementById(t.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (t.dataset.sp) { const k = t.dataset.sp; REV[k] = true; const w = t.closest('.sp'); w.classList.add('open'); t.setAttribute('aria-expanded', 'true'); return; }
     if (t.dataset.bm) { const k = t.dataset.bm; if (S.bm[k]) delete S.bm[k]; else S.bm[k] = 1; save(); rerender(); return; }
     if (t.dataset.done) { const id = t.dataset.done; if (S.done[id]) delete S.done[id]; else S.done[id] = 1; save(); rerender(); return; }
@@ -439,9 +478,10 @@
     if (t.dataset.fh2) { setQ({ hidep: parse().q.hidep ? '' : '1' }); return; }
     const a = t.dataset.act;
     if (a === 'surprise') { const pool = LF.guides.filter((g) => !g.nameSpoil && !S.done[g.id]); const g = pool[Math.floor(Math.random() * pool.length)] || LF.guides[0]; location.hash = '#/m/' + g.id; }
+    if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/'; }
     if (a === 'export') { $('#xfer').value = JSON.stringify(S); }
     if (a === 'import') { try { const o = JSON.parse($('#xfer').value); Object.keys(S).forEach((k) => { if (k in o) S[k] = o[k]; }); save(); rerender(); } catch (_) { alert('That text is not a valid export.'); } }
-    if (a === 'reset') { if (confirm('Delete all bookmarks, notes and progress on this device?')) { Object.assign(S, { bm: {}, steps: {}, done: {}, notes: {}, free: '', theories: [], col: {}, moments: [], ver: '' }); save(); rerender(); } }
+    if (a === 'reset') { if (confirm('Delete all bookmarks, notes and progress on this device?')) { Object.assign(S, { bm: {}, steps: {}, done: {}, notes: {}, free: '', theories: [], col: {}, moments: [], ver: '', ch: 0, seen: {} }); save(); rerender(); } }
   });
   document.addEventListener('change', (ev) => {
     const t = ev.target;

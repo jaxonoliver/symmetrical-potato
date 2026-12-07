@@ -25,3 +25,6 @@ Data lives in `js/data/*.js`.
 
 ## Spoilers
 Hidden by default and reset on reload. In guide data: `sp:1` on a `pre` item, `dec.o[].c` (decision outcomes), `fin.out`, and `nameSpoil:1` for names. Search never indexes hidden text.
+
+## Chapters and "missed" status
+`js/data/avail.js` lists only closing windows, time limits and risks that a source documents. Everything else shows as open from its chapter. Add an entry there when a source documents a new window.
