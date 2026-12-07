@@ -19,8 +19,12 @@
 
   /* ---------- small helpers ---------- */
   const ST = { complete: ['Complete', 'ok'], partial: ['Partial', 'warn'], stub: ['Stub', 'bad'] };
+  const LBLW = { 'Player-reported': 'Unverified (player-reported)', 'Confirmed on this version': 'Confirmed' };
+  const LBLI = { 'Confirmed on this version': '✓ ', 'Player-reported': '? ', 'Conflicting reports': '⚠ ', 'Patched': '✕ ', 'Source-documented': '§ ' };
+  const lblTag = (l) => tag(LBLW[l] || l, LBL[l], LBLI[l] || '');
   const LBL = { 'Confirmed on this version': 'ok', 'Player-reported': 'warn', 'Conflicting reports': 'pink', 'Patched': 'bad', 'Source-documented': 'teal' };
-  const tag = (t, c) => `<span class="tag ${c || ''}">${e(t)}</span>`;
+  const IC = { ok: '✓ ', warn: '? ', bad: '✕ ', pink: '⚠ ' };
+  const tag = (t, c, i) => `<span class="tag ${c || ''}">${i === false ? '' : (i || IC[c] || '')}${e(t)}</span>`;
   const sp = (html, label, key, block) => {
     const k = key || ('r' + Math.random().toString(36).slice(2, 8));
     return `<span class="sp${block ? ' block' : ''}${REV[k] ? ' open' : ''}" data-k="${e(k)}"><button class="spb" type="button" data-sp="${e(k)}" aria-expanded="false">${e(label || 'Spoiler. Tap to show')}</button><span class="spt">${html}</span></span>`;
@@ -53,7 +57,7 @@
     }
     return { k: 'unk', txt: 'Version unknown. No source states one.' };
   }
-  const resTag = (r) => tag({ patched: 'Patched on your version', works: 'Reported on your version', older: 'Older report only', newer: 'Reported on a later version', unk: 'Version unknown' }[r.k], { patched: 'bad', works: 'ok', older: 'warn', newer: 'warn', unk: '' }[r.k]);
+  const resTag = (r) => tag({ patched: 'Patched on your version', works: 'Reported on your version', older: 'Older report only', newer: 'Reported on a later version', unk: 'Version unknown' }[r.k], { patched: 'bad', works: 'ok', older: 'warn', newer: 'warn', unk: 'warn' }[r.k]);
 
   /* ---------- search ---------- */
   const STOP = new Set(['the', 'a', 'an', 'to', 'of', 'and', 'in', 'on', 'i', 'it', 'is', 'my', 'how', 'do']);
@@ -113,7 +117,7 @@
   /* ---------- trick card ---------- */
   function trickCard(t, sel) {
     const r = resolve(t, sel);
-    return `<a class="card" href="#/t/${t.id}"><span class="t">${e(t.n)}</span><span class="s">${tag(t.label, LBL[t.label])}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : '')}</span><span class="s">${e(t.what)}</span></a>`;
+    return `<a class="card" href="#/t/${t.id}"><span class="t">${e(t.n)}</span><span class="s">${lblTag(t.label)}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : 'warn')}</span><span class="s">${e(t.what)}</span></a>`;
   }
   const tricksFor = (g) => {
     const ids = new Set(g.tr || []);
@@ -125,7 +129,7 @@
   function missionCard(g) {
     const c = CM[g.ct], n = (g.steps || []).length, d = stepsDone(g);
     const st = ST[g.st];
-    return `<a class="card" href="#/m/${g.id}"><span class="t">${S.done[g.id] ? '✓ ' : ''}${g.nameSpoil ? 'Mission (name hidden)' : e(g.n)}</span><span class="s">${[c && c.n, (g.pl || []).map((p) => PM[p] && PM[p].n).filter(Boolean).join(', '), g.ch ? 'Ch. ' + g.ch : ''].filter(Boolean).map(e).join(' · ')}</span><span class="s">${tag(st[0], st[1])}${g.who ? tag(g.who) : ''}${d && !S.done[g.id] ? tag(d + '/' + n + ' steps', 'teal') : ''}${S.bm['m:' + g.id] ? tag('Bookmarked', 'pink') : ''}</span></a>`;
+    return `<a class="card" href="#/m/${g.id}"><span class="t">${S.done[g.id] ? '✓ ' : ''}${g.nameSpoil ? 'Mission (name hidden)' : e(g.n)}</span><span class="s">${[c && c.n, (g.pl || []).map((p) => PM[p] && PM[p].n).filter(Boolean).join(', '), g.ch ? 'Ch. ' + g.ch : ''].filter(Boolean).map(e).join(' · ')}</span><span class="s">${tag(st[0], st[1])}${g.who ? tag(g.who) : ''}${d && !S.done[g.id] ? tag(d + '/' + n + ' steps', 'ok') : ''}${S.bm['m:' + g.id] ? tag('Bookmarked', 'pink') : ''}</span></a>`;
   }
 
   function vHome() {
@@ -133,8 +137,7 @@
     LF.guides.forEach((g) => cnt[g.st]++);
     const prog = LF.guides.filter((g) => stepsDone(g) && !S.done[g.id]);
     const done = LF.guides.filter((g) => S.done[g.id]).length;
-    return `<h1>Leonida Files</h1>
-    <p class="mut">Your GTA VI side-mission wiki. ${total} side-mission guides, ${LF.tricks.length} tricks and glitches, ${LF.cheats.length} source-listed cheats. Last checked ${e(LF.CHECKED)}.</p>
+    return `<h1 style="position:absolute;left:-9999px">The Leonida Files</h1><p class="mut">Your GTA VI side-mission wiki. ${total} side-mission guides, ${LF.tricks.length} tricks and glitches, ${LF.cheats.length} source-listed cheats. Last checked ${e(LF.CHECKED)}.</p>
     <div class="hero">
       <a class="big" href="#/missions"><b>Find a side mission</b><span>Search above, or browse by region, contact or place</span></a>
       <a href="#/tricks"><b>Tricks and glitches</b><span>Xbox and version status</span></a>
@@ -190,14 +193,14 @@
     }).join('');
     const wont = (g.wont || []).map((w) => `<li>${e(w.t)} ${tag(w.tag, w.tag === 'documented' ? 'ok' : w.tag === 'player-reported' ? 'warn' : '')}</li>`).join('');
     const out = g.fin.out && g.fin.out.length ? `<p>${sp(g.fin.out.map((o) => `<b>${e(o.l)}</b>: ${e(o.c)}`).join('<br>'), 'Story outcomes hidden. Tap to show', 'out-' + g.id, 1)}</p>` : '';
-    return `<p class="crumbs"><a href="#/missions">Missions</a>${c ? ` › <a href="#/c/${c.id}">${e(c.n)}</a>` : ''}</p>
+    return `<div class="strip"></div><p class="crumbs"><a href="#/missions">Missions</a>${c ? ` › <a href="#/c/${c.id}">${e(c.n)}</a>` : ''}</p>
     ${bmBtn('m:' + g.id)}<h1>${guideTitle(g)}</h1>
     <p>${tag(st[0] + ' guide', st[1])}${g.who ? tag(g.who) : ''}${g.ch ? tag('Chapter ' + g.ch) : ''}${g.pt ? tag('Part ' + g.pt + ' of ' + g.of) : ''}${tag('Checked ' + LF.CHECKED, 'teal')}</p>
     <p>${e(g.blurb)}</p>
     ${g.st !== 'complete' ? `<div class="box warn"><h3>Incomplete guide</h3><p>Missing:</p><ul>${(g.miss || ['Not stated']).map((m) => `<li>${e(m)}</li>`).join('')}</ul></div>` : ''}
     <div class="top2">
-    <div class="box"><h3>Where to go</h3><p>${e(g.go.lead)}</p><p>${e(g.go.spot)}</p><p>${e(g.go.dir)}</p><p class="mut sm">${(g.pl || []).map(place).filter(Boolean).join(' · ')}${RM[g.rg] ? ' · ' + e(RM[g.rg].name) : ''}. Map pin: not verified.</p></div>
-    <div class="box pink"><h3>How to start</h3><p>${e(g.start.do)}</p><p><b>You know it started when:</b> ${e(g.start.cue)}</p></div></div>
+    <div class="box where"><h3>Where to go</h3><p>${e(g.go.lead)}</p><p>${e(g.go.spot)}</p><p>${e(g.go.dir)}</p><p class="mut sm">${(g.pl || []).map(place).filter(Boolean).join(' · ')}${RM[g.rg] ? ' · ' + e(RM[g.rg].name) : ''}. Map pin: not verified.</p></div>
+    <div class="box how"><h3>How to start</h3><p>${e(g.start.do)}</p><p><b>You know it started when:</b> ${e(g.start.cue)}</p></div></div>
     <h2>Before you go</h2><ul>${pre || '<li>Nothing listed.</li>'}</ul>
     <h2>Walkthrough</h2>
     <div class="prog"><i style="width:${pct(d, n)}%"></i></div><p class="sm mut">${d} of ${n} steps checked.</p>
@@ -266,8 +269,8 @@
     const sel = S.ver, r = resolve(t, sel);
     const att = (t.attach || []).map((a) => GM[a] ? `<a href="#/m/${a}">${e(GM[a].n)}</a>` : PM[a] ? `<a href="#/p/${a}">${e(PM[a].n)}</a>` : '').filter(Boolean);
     const first = t.xbox_ctrl && t.xbox_ctrl.length;
-    return `<p class="crumbs"><a href="#/tricks">Tricks</a></p>${bmBtn('t:' + id)}<h1>${e(t.n)}</h1>
-    <p>${tag(t.label, LBL[t.label])}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : '')}${tag(t.type)}</p>
+    return `<div class="strip"></div><p class="crumbs"><a href="#/tricks">Tricks</a></p>${bmBtn('t:' + id)}<h1>${e(t.n)}</h1>
+    <p>${lblTag(t.label)}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : 'warn')}${tag(t.type)}</p>
     <p>${e(t.what)}</p><p class="mut">${e(t.why)}</p>
     <div class="box ${t.label === 'Patched' ? 'bad' : 'warn'}"><h3>Check this before you try it</h3>
       <p><b>Version:</b> ${e(r.txt)}</p>
@@ -290,7 +293,7 @@
     const cats = [...new Set(LF.cheats.map((c) => c.cat))];
     return `<h1>Cheat codes</h1>
     <div class="box bad"><h3>Not verified in GTA VI</h3><p>${e(LF.cheatInfo.status)}. These come from one written list. I did not enter any of them in the game. I copied no codes from older GTA games.</p><ul>${LF.cheatInfo.fx.map((x) => `<li>${e(x)}</li>`).join('')}</ul><p><a href="#/t/${LF.cheatInfo.entry}">How the source says to enter them (Xbox first)</a>. Source: ${srcLink(LF.cheatInfo.source)}</p></div>
-    ${cats.map((cat) => `<h2>${e(cat)}</h2>${LF.cheats.filter((c) => c.cat === cat).map((c) => `<div class="card"><span class="t">${e(c.n)}</span><span class="s">${e(c.eff)}</span><span class="s">Unlock per source: ${e(c.req)}</span><span class="seq">${c.seq.map((x) => (/^(UP|DOWN|LEFT|RIGHT)$/.test(x) ? e(x) : `<span class="bad">${e(x)}</span>`)).join(' › ')}</span>${c.flags.map((f) => `<span class="s">${tag(f.k === 'typo' ? 'Source typo' : 'Duplicate code', 'bad')} ${e(f.t)}</span>`).join('')}</div>`).join('')}`).join('')}`;
+    ${cats.map((cat) => `<h2>${e(cat)}</h2>${LF.cheats.filter((c) => c.cat === cat).map((c) => `<div class="card"><span class="t">${e(c.n)}</span><span class="s">${e(c.eff)}</span><span class="s">${tag('Unverified', 'warn')}</span><span class="s">Unlock per source: ${e(c.req)}</span><span class="seq">${c.seq.map((x) => (/^(UP|DOWN|LEFT|RIGHT)$/.test(x) ? e(x) : `<span class="bad">${e(x)}</span>`)).join(' › ')}</span>${c.flags.map((f) => `<span class="s">${tag(f.k === 'typo' ? 'Source typo' : 'Duplicate code', 'bad')} ${e(f.t)}</span>`).join('')}</div>`).join('')}`).join('')}`;
   }
 
   function vTrailers() {
@@ -413,6 +416,7 @@
     let html;
     try { html = DET[a] && b ? DET[a](b) : ROUTES[a] ? ROUTES[a](q) : nf(); } catch (err) { html = `<h1>Something broke</h1><p>${e(err.message)}</p>`; console.error(err); }
     $('#view').innerHTML = html;
+    document.body.classList.toggle('home', a === '');
     $$('#tabs a').forEach((x) => x.classList.toggle('on', x.dataset.t === (TABOF[a] || 'more')));
     if (a === 'search') { const i = $('#q'); if (i.value !== (q.q || '')) i.value = q.q || ''; } else if ($('#q') !== document.activeElement) $('#q').value = '';
     $$('[data-sp]').forEach((b2) => { if (REV[b2.dataset.sp]) b2.setAttribute('aria-expanded', 'true'); });

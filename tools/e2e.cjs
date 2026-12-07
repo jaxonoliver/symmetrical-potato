@@ -18,7 +18,7 @@ const ok = (n, c, x) => { results.push([c ? 'PASS' : 'FAIL', n, x || '']); };
   const name = await (await link.$('.t')).textContent();
   await link.click(); await p.waitForSelector('.steps');
   const where = await p.textContent('.box h3:text("Where to go") >> xpath=..');
-  const start = await p.textContent('.box.pink');
+  const start = await p.textContent('.box.how');
   ok('P1 Where to go and How to start present', where.length > 20 && /How to start/.test(start), name);
   const idx = await p.$$eval('h2,.box h3', (hs) => hs.map((h) => h.textContent));
   ok('P1 order: Where to go, How to start before Before you go', idx.indexOf('Where to go') < idx.indexOf('How to start') && idx.indexOf('How to start') < idx.indexOf('Before you go'), idx.join(' > '));

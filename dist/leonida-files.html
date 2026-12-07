@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <title>The Leonida Files</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#120d1a">
+<meta name="theme-color" content="#191225">
 <meta name="description" content="A personal GTA VI side-mission wiki with sourced guides, tricks and glitches.">
 <style>
-:root{--bg:#120d1a;--bg2:#1b1426;--bg3:#251b33;--line:#38294a;--tx:#f3ecf4;--mut:#b7a9c4;--pink:#ff6fae;--teal:#35d6cf;--amb:#ffc46b;--red:#ff7a7a;--grn:#7de0a0;--r:14px}
+:root{--bg:#191225;--bg2:#30203E;--bg3:#3E2A52;--line:#54396C;--tx:#FFF4E8;--mut:#D3C2DA;--pink:#F65A98;--teal:#66DDD4;--amb:#FF965C;--vio:#9B69DC;--red:#FF8A8A;--grn:#66DDD4;--r:14px;--sun:linear-gradient(90deg,#FF965C,#F65A98 52%,#9B69DC)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-size-adjust:100%}
 body{margin:0;min-height:100vh;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 a{color:var(--teal)}
-h1{font-size:1.55rem;line-height:1.2;margin:.2rem 0 .6rem}h2{font-size:1.15rem;margin:1.4rem 0 .5rem;color:var(--pink)}h3{font-size:1rem;margin:1rem 0 .3rem}
+h1{font-size:1.55rem;line-height:1.2;margin:.2rem 0 .6rem}h2{font-size:1.2rem;margin:1.6rem 0 .5rem;color:var(--tx);padding-bottom:6px;border-bottom:3px solid transparent;border-image:var(--sun) 1}h3{font-size:1rem;margin:1rem 0 .3rem}
 p{margin:.4rem 0}ul,ol{padding-left:1.25rem;margin:.4rem 0}li{margin:.3rem 0}
-header#top{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg),var(--bg));padding:8px 12px 8px;border-bottom:1px solid var(--line);padding-top:max(8px,env(safe-area-inset-top))}
-.brand{display:block;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem;color:var(--pink);text-decoration:none;margin-bottom:6px}
+header#top{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 12px 8px;border-bottom:1px solid var(--line);padding-top:max(8px,env(safe-area-inset-top))}
+.brand{display:block;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem;color:var(--tx);text-decoration:none;margin-bottom:6px}
 #q{width:100%;height:50px;border-radius:25px;border:1.5px solid var(--line);background:var(--bg2);color:var(--tx);font-size:1rem;padding:0 18px}
 #q:focus{outline:2px solid var(--teal);border-color:var(--teal)}
 main{padding:12px 14px;max-width:760px;margin:0 auto;outline:none}
@@ -23,7 +23,7 @@ nav#tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg
 nav#tabs a{flex:1;min-height:58px;display:flex;align-items:center;justify-content:center;color:var(--mut);text-decoration:none;font-size:.82rem;font-weight:600}
 nav#tabs a.on{color:var(--pink);box-shadow:inset 0 3px 0 var(--pink)}
 .btn,button.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:24px;border:1.5px solid var(--line);background:var(--bg3);color:var(--tx);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
-.btn.pri{background:var(--pink);border-color:var(--pink);color:#240a17}.btn.teal{border-color:var(--teal);color:var(--teal)}.btn.sm{min-height:44px;padding:0 14px;font-size:.92rem}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#191225}.btn.teal{border-color:var(--teal);color:var(--teal)}.btn.sm{min-height:44px;padding:0 14px;font-size:.92rem}
 .btn[aria-pressed=true]{background:var(--teal);color:#06292a;border-color:var(--teal)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .card{display:block;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:8px 0;color:var(--tx);text-decoration:none}
@@ -32,12 +32,12 @@ a.card:active{background:var(--bg3)}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .hero a{min-height:84px;border-radius:var(--r);padding:12px;text-decoration:none;color:var(--tx);background:var(--bg3);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
 .hero a b{font-size:1.05rem}.hero a span{color:var(--mut);font-size:.85rem}
-.hero a.big{grid-column:1/-1;background:linear-gradient(120deg,#5a1f43,#12595a);border-color:var(--pink)}
+.hero a.big{grid-column:1/-1;background:linear-gradient(120deg,#FF965C,#F65A98 55%,#9B69DC);border:0;color:#191225}.hero a.big span{color:#191225}
 .tag{display:inline-block;font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:10px;border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0;vertical-align:middle}
 .tag.ok{color:var(--grn);border-color:var(--grn)}.tag.warn{color:var(--amb);border-color:var(--amb)}.tag.bad{color:var(--red);border-color:var(--red)}.tag.teal{color:var(--teal);border-color:var(--teal)}.tag.pink{color:var(--pink);border-color:var(--pink)}
 .box{border-left:4px solid var(--teal);background:var(--bg2);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin:10px 0}
 .box.warn{border-color:var(--amb)}.box.bad{border-color:var(--red)}.box.pink{border-color:var(--pink)}
-.box h3{margin-top:0;color:var(--teal)}.box.warn h3{color:var(--amb)}.box.bad h3{color:var(--red)}.box.pink h3{color:var(--pink)}
+.box h3{margin-top:0;color:var(--tx)}.box.warn h3{color:var(--amb)}.box.bad h3{color:var(--red)}
 .top2{display:grid;gap:8px}
 .sp{display:inline}
 .sp>.spb{min-height:44px;padding:4px 14px;border-radius:22px;border:1.5px dashed var(--amb);background:transparent;color:var(--amb);font:inherit;font-size:.9rem;cursor:pointer}
@@ -71,6 +71,30 @@ label.f{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 2px}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 @media (min-width:700px){.hero{grid-template-columns:repeat(3,1fr)}.hero a.big{grid-column:1/-1}}
 @media (prefers-reduced-motion:no-preference){.prog i{transition:width .25s}}
+
+/* Vice City sunset */
+body.home header#top{position:relative;padding:max(26px,env(safe-area-inset-top)) 14px 22px;background:linear-gradient(180deg,#FF965C 0%,#F65A98 34%,#9B69DC 62%,#191225 100%);border-bottom:0}
+body.home .brand{font-size:2.05rem;line-height:1.05;text-transform:none;letter-spacing:0;color:#191225;margin-bottom:34px;max-width:11ch}
+body.home #q{border-color:rgba(255,244,232,.35)}
+.strip{height:6px;border-radius:3px;background:var(--sun);margin:0 0 12px}
+nav#tabs a.on{color:var(--pink);box-shadow:inset 0 3px 0 var(--pink);background:rgba(246,90,152,.12)}
+.card,.box{background:var(--bg2)}
+.box{border-left-width:6px}
+.box.where{border-color:var(--teal)}.box.how{border-color:var(--pink)}
+.box.where,.box.how{color:var(--tx);font-size:1.08rem}
+.steps li{padding:12px;border-left:5px solid var(--vio)}
+.steps li.done{border-left-color:var(--teal)}
+.st{font-size:1.14rem;line-height:1.6;padding-top:6px}
+.st .n{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:15px;background:var(--pink);color:#191225;margin-right:8px;font-size:.98rem}
+.steps li.done .st{opacity:.7;text-decoration:none}
+.steps li.done .st .n{background:var(--teal)}
+.chk input{width:30px;height:30px}
+.chk{flex:0 0 52px;height:52px}
+.tag{font-size:.8rem;padding:3px 10px;border-width:1.5px}
+.tag.ok{color:var(--teal);border-color:var(--teal)}
+.tag.bad{color:var(--red);border-color:var(--red)}
+.tag.warn{color:var(--amb);border-color:var(--amb)}
+.tag.pink{color:var(--pink);border-color:var(--pink)}
 
 </style>
 </head>
@@ -3544,8 +3568,12 @@ LF.moments = [
 
   /* ---------- small helpers ---------- */
   const ST = { complete: ['Complete', 'ok'], partial: ['Partial', 'warn'], stub: ['Stub', 'bad'] };
+  const LBLW = { 'Player-reported': 'Unverified (player-reported)', 'Confirmed on this version': 'Confirmed' };
+  const LBLI = { 'Confirmed on this version': '✓ ', 'Player-reported': '? ', 'Conflicting reports': '⚠ ', 'Patched': '✕ ', 'Source-documented': '§ ' };
+  const lblTag = (l) => tag(LBLW[l] || l, LBL[l], LBLI[l] || '');
   const LBL = { 'Confirmed on this version': 'ok', 'Player-reported': 'warn', 'Conflicting reports': 'pink', 'Patched': 'bad', 'Source-documented': 'teal' };
-  const tag = (t, c) => `<span class="tag ${c || ''}">${e(t)}</span>`;
+  const IC = { ok: '✓ ', warn: '? ', bad: '✕ ', pink: '⚠ ' };
+  const tag = (t, c, i) => `<span class="tag ${c || ''}">${i === false ? '' : (i || IC[c] || '')}${e(t)}</span>`;
   const sp = (html, label, key, block) => {
     const k = key || ('r' + Math.random().toString(36).slice(2, 8));
     return `<span class="sp${block ? ' block' : ''}${REV[k] ? ' open' : ''}" data-k="${e(k)}"><button class="spb" type="button" data-sp="${e(k)}" aria-expanded="false">${e(label || 'Spoiler. Tap to show')}</button><span class="spt">${html}</span></span>`;
@@ -3578,7 +3606,7 @@ LF.moments = [
     }
     return { k: 'unk', txt: 'Version unknown. No source states one.' };
   }
-  const resTag = (r) => tag({ patched: 'Patched on your version', works: 'Reported on your version', older: 'Older report only', newer: 'Reported on a later version', unk: 'Version unknown' }[r.k], { patched: 'bad', works: 'ok', older: 'warn', newer: 'warn', unk: '' }[r.k]);
+  const resTag = (r) => tag({ patched: 'Patched on your version', works: 'Reported on your version', older: 'Older report only', newer: 'Reported on a later version', unk: 'Version unknown' }[r.k], { patched: 'bad', works: 'ok', older: 'warn', newer: 'warn', unk: 'warn' }[r.k]);
 
   /* ---------- search ---------- */
   const STOP = new Set(['the', 'a', 'an', 'to', 'of', 'and', 'in', 'on', 'i', 'it', 'is', 'my', 'how', 'do']);
@@ -3638,7 +3666,7 @@ LF.moments = [
   /* ---------- trick card ---------- */
   function trickCard(t, sel) {
     const r = resolve(t, sel);
-    return `<a class="card" href="#/t/${t.id}"><span class="t">${e(t.n)}</span><span class="s">${tag(t.label, LBL[t.label])}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : '')}</span><span class="s">${e(t.what)}</span></a>`;
+    return `<a class="card" href="#/t/${t.id}"><span class="t">${e(t.n)}</span><span class="s">${lblTag(t.label)}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : 'warn')}</span><span class="s">${e(t.what)}</span></a>`;
   }
   const tricksFor = (g) => {
     const ids = new Set(g.tr || []);
@@ -3650,7 +3678,7 @@ LF.moments = [
   function missionCard(g) {
     const c = CM[g.ct], n = (g.steps || []).length, d = stepsDone(g);
     const st = ST[g.st];
-    return `<a class="card" href="#/m/${g.id}"><span class="t">${S.done[g.id] ? '✓ ' : ''}${g.nameSpoil ? 'Mission (name hidden)' : e(g.n)}</span><span class="s">${[c && c.n, (g.pl || []).map((p) => PM[p] && PM[p].n).filter(Boolean).join(', '), g.ch ? 'Ch. ' + g.ch : ''].filter(Boolean).map(e).join(' · ')}</span><span class="s">${tag(st[0], st[1])}${g.who ? tag(g.who) : ''}${d && !S.done[g.id] ? tag(d + '/' + n + ' steps', 'teal') : ''}${S.bm['m:' + g.id] ? tag('Bookmarked', 'pink') : ''}</span></a>`;
+    return `<a class="card" href="#/m/${g.id}"><span class="t">${S.done[g.id] ? '✓ ' : ''}${g.nameSpoil ? 'Mission (name hidden)' : e(g.n)}</span><span class="s">${[c && c.n, (g.pl || []).map((p) => PM[p] && PM[p].n).filter(Boolean).join(', '), g.ch ? 'Ch. ' + g.ch : ''].filter(Boolean).map(e).join(' · ')}</span><span class="s">${tag(st[0], st[1])}${g.who ? tag(g.who) : ''}${d && !S.done[g.id] ? tag(d + '/' + n + ' steps', 'ok') : ''}${S.bm['m:' + g.id] ? tag('Bookmarked', 'pink') : ''}</span></a>`;
   }
 
   function vHome() {
@@ -3658,8 +3686,7 @@ LF.moments = [
     LF.guides.forEach((g) => cnt[g.st]++);
     const prog = LF.guides.filter((g) => stepsDone(g) && !S.done[g.id]);
     const done = LF.guides.filter((g) => S.done[g.id]).length;
-    return `<h1>Leonida Files</h1>
-    <p class="mut">Your GTA VI side-mission wiki. ${total} side-mission guides, ${LF.tricks.length} tricks and glitches, ${LF.cheats.length} source-listed cheats. Last checked ${e(LF.CHECKED)}.</p>
+    return `<h1 style="position:absolute;left:-9999px">The Leonida Files</h1><p class="mut">Your GTA VI side-mission wiki. ${total} side-mission guides, ${LF.tricks.length} tricks and glitches, ${LF.cheats.length} source-listed cheats. Last checked ${e(LF.CHECKED)}.</p>
     <div class="hero">
       <a class="big" href="#/missions"><b>Find a side mission</b><span>Search above, or browse by region, contact or place</span></a>
       <a href="#/tricks"><b>Tricks and glitches</b><span>Xbox and version status</span></a>
@@ -3715,14 +3742,14 @@ LF.moments = [
     }).join('');
     const wont = (g.wont || []).map((w) => `<li>${e(w.t)} ${tag(w.tag, w.tag === 'documented' ? 'ok' : w.tag === 'player-reported' ? 'warn' : '')}</li>`).join('');
     const out = g.fin.out && g.fin.out.length ? `<p>${sp(g.fin.out.map((o) => `<b>${e(o.l)}</b>: ${e(o.c)}`).join('<br>'), 'Story outcomes hidden. Tap to show', 'out-' + g.id, 1)}</p>` : '';
-    return `<p class="crumbs"><a href="#/missions">Missions</a>${c ? ` › <a href="#/c/${c.id}">${e(c.n)}</a>` : ''}</p>
+    return `<div class="strip"></div><p class="crumbs"><a href="#/missions">Missions</a>${c ? ` › <a href="#/c/${c.id}">${e(c.n)}</a>` : ''}</p>
     ${bmBtn('m:' + g.id)}<h1>${guideTitle(g)}</h1>
     <p>${tag(st[0] + ' guide', st[1])}${g.who ? tag(g.who) : ''}${g.ch ? tag('Chapter ' + g.ch) : ''}${g.pt ? tag('Part ' + g.pt + ' of ' + g.of) : ''}${tag('Checked ' + LF.CHECKED, 'teal')}</p>
     <p>${e(g.blurb)}</p>
     ${g.st !== 'complete' ? `<div class="box warn"><h3>Incomplete guide</h3><p>Missing:</p><ul>${(g.miss || ['Not stated']).map((m) => `<li>${e(m)}</li>`).join('')}</ul></div>` : ''}
     <div class="top2">
-    <div class="box"><h3>Where to go</h3><p>${e(g.go.lead)}</p><p>${e(g.go.spot)}</p><p>${e(g.go.dir)}</p><p class="mut sm">${(g.pl || []).map(place).filter(Boolean).join(' · ')}${RM[g.rg] ? ' · ' + e(RM[g.rg].name) : ''}. Map pin: not verified.</p></div>
-    <div class="box pink"><h3>How to start</h3><p>${e(g.start.do)}</p><p><b>You know it started when:</b> ${e(g.start.cue)}</p></div></div>
+    <div class="box where"><h3>Where to go</h3><p>${e(g.go.lead)}</p><p>${e(g.go.spot)}</p><p>${e(g.go.dir)}</p><p class="mut sm">${(g.pl || []).map(place).filter(Boolean).join(' · ')}${RM[g.rg] ? ' · ' + e(RM[g.rg].name) : ''}. Map pin: not verified.</p></div>
+    <div class="box how"><h3>How to start</h3><p>${e(g.start.do)}</p><p><b>You know it started when:</b> ${e(g.start.cue)}</p></div></div>
     <h2>Before you go</h2><ul>${pre || '<li>Nothing listed.</li>'}</ul>
     <h2>Walkthrough</h2>
     <div class="prog"><i style="width:${pct(d, n)}%"></i></div><p class="sm mut">${d} of ${n} steps checked.</p>
@@ -3791,8 +3818,8 @@ LF.moments = [
     const sel = S.ver, r = resolve(t, sel);
     const att = (t.attach || []).map((a) => GM[a] ? `<a href="#/m/${a}">${e(GM[a].n)}</a>` : PM[a] ? `<a href="#/p/${a}">${e(PM[a].n)}</a>` : '').filter(Boolean);
     const first = t.xbox_ctrl && t.xbox_ctrl.length;
-    return `<p class="crumbs"><a href="#/tricks">Tricks</a></p>${bmBtn('t:' + id)}<h1>${e(t.n)}</h1>
-    <p>${tag(t.label, LBL[t.label])}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : '')}${tag(t.type)}</p>
+    return `<div class="strip"></div><p class="crumbs"><a href="#/tricks">Tricks</a></p>${bmBtn('t:' + id)}<h1>${e(t.n)}</h1>
+    <p>${lblTag(t.label)}${resTag(r)}${tag(t.xbox === 'confirmed' ? 'Xbox confirmed' : 'Xbox not stated', t.xbox === 'confirmed' ? 'ok' : 'warn')}${tag(t.type)}</p>
     <p>${e(t.what)}</p><p class="mut">${e(t.why)}</p>
     <div class="box ${t.label === 'Patched' ? 'bad' : 'warn'}"><h3>Check this before you try it</h3>
       <p><b>Version:</b> ${e(r.txt)}</p>
@@ -3815,7 +3842,7 @@ LF.moments = [
     const cats = [...new Set(LF.cheats.map((c) => c.cat))];
     return `<h1>Cheat codes</h1>
     <div class="box bad"><h3>Not verified in GTA VI</h3><p>${e(LF.cheatInfo.status)}. These come from one written list. I did not enter any of them in the game. I copied no codes from older GTA games.</p><ul>${LF.cheatInfo.fx.map((x) => `<li>${e(x)}</li>`).join('')}</ul><p><a href="#/t/${LF.cheatInfo.entry}">How the source says to enter them (Xbox first)</a>. Source: ${srcLink(LF.cheatInfo.source)}</p></div>
-    ${cats.map((cat) => `<h2>${e(cat)}</h2>${LF.cheats.filter((c) => c.cat === cat).map((c) => `<div class="card"><span class="t">${e(c.n)}</span><span class="s">${e(c.eff)}</span><span class="s">Unlock per source: ${e(c.req)}</span><span class="seq">${c.seq.map((x) => (/^(UP|DOWN|LEFT|RIGHT)$/.test(x) ? e(x) : `<span class="bad">${e(x)}</span>`)).join(' › ')}</span>${c.flags.map((f) => `<span class="s">${tag(f.k === 'typo' ? 'Source typo' : 'Duplicate code', 'bad')} ${e(f.t)}</span>`).join('')}</div>`).join('')}`).join('')}`;
+    ${cats.map((cat) => `<h2>${e(cat)}</h2>${LF.cheats.filter((c) => c.cat === cat).map((c) => `<div class="card"><span class="t">${e(c.n)}</span><span class="s">${e(c.eff)}</span><span class="s">${tag('Unverified', 'warn')}</span><span class="s">Unlock per source: ${e(c.req)}</span><span class="seq">${c.seq.map((x) => (/^(UP|DOWN|LEFT|RIGHT)$/.test(x) ? e(x) : `<span class="bad">${e(x)}</span>`)).join(' › ')}</span>${c.flags.map((f) => `<span class="s">${tag(f.k === 'typo' ? 'Source typo' : 'Duplicate code', 'bad')} ${e(f.t)}</span>`).join('')}</div>`).join('')}`).join('')}`;
   }
 
   function vTrailers() {
@@ -3938,6 +3965,7 @@ LF.moments = [
     let html;
     try { html = DET[a] && b ? DET[a](b) : ROUTES[a] ? ROUTES[a](q) : nf(); } catch (err) { html = `<h1>Something broke</h1><p>${e(err.message)}</p>`; console.error(err); }
     $('#view').innerHTML = html;
+    document.body.classList.toggle('home', a === '');
     $$('#tabs a').forEach((x) => x.classList.toggle('on', x.dataset.t === (TABOF[a] || 'more')));
     if (a === 'search') { const i = $('#q'); if (i.value !== (q.q || '')) i.value = q.q || ''; } else if ($('#q') !== document.activeElement) $('#q').value = '';
     $$('[data-sp]').forEach((b2) => { if (REV[b2.dataset.sp]) b2.setAttribute('aria-expanded', 'true'); });
